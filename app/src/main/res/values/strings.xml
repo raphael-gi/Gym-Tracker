@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">GymTracker</string>
+    <string name="go_back">Go Back</string>
+    <string name="search">Search</string>
+    <string name="search_exercises">Search exercises</string>
+    <string name="create">Create</string>
+    <string name="save">Save</string>
+    <string name="new_exercise">New Exercise</string>
+    <string name="name">Name</string>
+    <string name="description">Description</string>
+    <string name="all">All</string>
+    <string name="muscleGroup">Muscle Group</string>
+    <string name="equipment">Equipment</string>
+    <string name="edit">Edit</string>
+    <string name="close">Close</string>
+    <string name="add_set">Add set</string>
+    <string name="delete">Delete</string>
+    <string name="history">History</string>
+    <string name="kg">kg</string>
+    <string name="progress">Progress</string>
+</resources>
