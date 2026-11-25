@@ -13,9 +13,14 @@
     <string name="equipment">Equipment</string>
     <string name="edit">Edit</string>
     <string name="close">Close</string>
+    <string name="clear">Clear</string>
     <string name="add_set">Add set</string>
     <string name="delete">Delete</string>
+    <string name="today">Today</string>
     <string name="history">History</string>
     <string name="kg">kg</string>
     <string name="progress">Progress</string>
+    <string name="reps">reps</string>
+    <string name="noHistoryYet">No history yet</string>
+    <string name="pastSessionsWillShowUpHere">Past sessions will show up here</string>
 </resources>

@@ -5,8 +5,8 @@ import com.kenji.gym.tracker.entity.SetEntity
 
 data class ExerciseDetailState(
     val exercise: ExerciseEntity? = null,
-    val sets: List<SetEntity> = emptyList(),
-    val history: Map<Long, List<SetEntity>> = emptyMap(),
+    val sets: List<SetEntity>? = null,
+    val history: Map<Long, List<SetEntity>>? = null,
 )
 
 sealed interface ExerciseDetailAction {

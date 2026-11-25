@@ -15,7 +15,7 @@ interface SetDao {
         FROM `set`
         WHERE `set`.exerciseId = :exerciseId
         AND DATE(DATETIME(`set`.date / 1000, 'unixepoch')) < DATE('now')
-        ORDER BY `set`.date
+        ORDER BY `set`.date DESC
     """
     )
     fun getHistory(exerciseId: Long): Flow<List<SetEntity>>

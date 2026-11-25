@@ -14,17 +14,22 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.util.TimeZone
 
-@OptIn(FlowPreview::class)
 @HiltViewModel(assistedFactory = ExerciseDetailViewModel.Factory::class)
 class ExerciseDetailViewModel @AssistedInject constructor(
     private val exerciseDao: ExerciseDao,
     private val setDao: SetDao,
     @Assisted private val navKey: Route.Exercise
 ) : ViewModel() {
+    companion object {
+        private const val MILLIS_PER_DAY = 86_400_000L
+        private val TIME_ZONE = TimeZone.getTimeZone(ZoneId.systemDefault())
+    }
+
     @AssistedFactory
     interface Factory {
         fun create(navKey: Route.Exercise): ExerciseDetailViewModel
@@ -40,13 +45,24 @@ class ExerciseDetailViewModel @AssistedInject constructor(
             exerciseDao.getExerciseById(exerciseId)
         }.collectAsState(null)
 
-        val sets by remember(exerciseId) {
-            setDao.getToday(exerciseId)
-        }.collectAsState(emptyList())
+        val sets by remember(exerciseId) { setDao.getToday(exerciseId) }.collectAsState(null)
 
         val history by remember(exerciseId) {
-            setDao.getHistory(exerciseId).map { it.groupBy(SetEntity::date) }
-        }.collectAsState(emptyMap())
+            setDao.getHistory(exerciseId).map {
+                it.groupBy { set ->
+                    val offset = TIME_ZONE.getOffset(set.date)
+                    val offsetAtTimestamp = TIME_ZONE.getOffset(set.date)
+
+                    val localTime = set.date + offset
+                    val localMidnight = Math.floorDiv(localTime, MILLIS_PER_DAY) * MILLIS_PER_DAY
+
+                    val approxUtcMidnight = localMidnight - offsetAtTimestamp
+
+                    val offsetAtMidnight = TIME_ZONE.getOffset(approxUtcMidnight)
+                    localMidnight - offsetAtMidnight
+                }
+            }
+        }.collectAsState(null)
 
         ExerciseDetailState(exercise = exercise, sets = sets, history = history)
     }
@@ -61,11 +77,12 @@ class ExerciseDetailViewModel @AssistedInject constructor(
     }
 
     private fun onAddSet() {
+        val latestSet = state.sets?.lastOrNull()
+            ?: state.history?.maxByOrNull { it.key }?.value?.lastOrNull()
+
         val set = SetEntity(
-            id = 0,
             exerciseId = navKey.id,
-            reps = 0,
-            weight = 0.0,
+            weight = latestSet?.weight ?: 0.0,
         )
 
         viewModelScope.launch {

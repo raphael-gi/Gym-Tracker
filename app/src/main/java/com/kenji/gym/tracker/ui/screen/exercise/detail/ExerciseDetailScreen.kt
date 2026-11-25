@@ -1,8 +1,9 @@
 package com.kenji.gym.tracker.ui.screen.exercise.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,9 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.selectAll
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -40,13 +44,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,11 +70,17 @@ import com.kenji.gym.tracker.entity.Equipment
 import com.kenji.gym.tracker.entity.ExerciseEntity
 import com.kenji.gym.tracker.entity.MuscleGroup
 import com.kenji.gym.tracker.entity.SetEntity
+import com.kenji.gym.tracker.ui.component.EditButton
 import com.kenji.gym.tracker.ui.component.ExerciseProfile
+import com.kenji.gym.tracker.ui.component.FullScreenLoading
+import com.kenji.gym.tracker.ui.component.IconIndicator
+import com.kenji.gym.tracker.ui.component.NoDataLayout
 import com.kenji.gym.tracker.ui.component.button.ActionButton
 import com.kenji.gym.tracker.ui.component.button.NavBackButton
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
+import com.kenji.gym.tracker.util.Formatter
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisLineComponent
@@ -77,12 +90,14 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
-import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -99,30 +114,20 @@ fun ExerciseDetailScreen(
     val focusManager = LocalFocusManager.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                navigationIcon = { NavBackButton(onClick = onBackPressed) },
-                title = {
-                    state.exercise?.let { ExerciseHeader(it) }
-                },
-                subtitle = {
-                    state.exercise?.let { ExerciseSubHeader(it) }
-                },
-                scrollBehavior = scrollBehavior,
-                actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            painter = painterResource(R.drawable.edit),
-                            contentDescription = stringResource(R.string.edit)
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        state.exercise?.let {
+    when (val exercise = state.exercise) {
+        null -> FullScreenLoading()
+        else -> Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                LargeFlexibleTopAppBar(
+                    navigationIcon = { NavBackButton(onClick = onBackPressed) },
+                    title = { ExerciseHeader(exercise) },
+                    subtitle = { ExerciseSubHeader(exercise) },
+                    scrollBehavior = scrollBehavior,
+                    actions = { EditButton(onClick = onEdit) }
+                )
+            }
+        ) { innerPadding ->
             ExerciseDetailContent(
                 modifier = Modifier
                     .padding(innerPadding)
@@ -130,7 +135,7 @@ fun ExerciseDetailScreen(
                     .pointerInput(Unit) {
                         detectTapGestures(onTap = { focusManager.clearFocus() })
                     },
-                exercise = it,
+                exercise = exercise,
                 sets = state.sets,
                 history = state.history,
                 onAction = viewModel::onAction
@@ -143,8 +148,8 @@ fun ExerciseDetailScreen(
 private fun ExerciseDetailContent(
     modifier: Modifier = Modifier,
     exercise: ExerciseEntity,
-    sets: List<SetEntity>,
-    history: Map<Long, List<SetEntity>>,
+    sets: List<SetEntity>?,
+    history: Map<Long, List<SetEntity>>?,
     onAction: (ExerciseDetailAction) -> Unit
 ) {
     LazyColumn(modifier = modifier.padding(horizontal = 12.dp)) {
@@ -152,13 +157,23 @@ private fun ExerciseDetailContent(
 
         exerciseSets(sets, onAction)
 
-        item {
-            Spacer(modifier = Modifier.height(12.dp))
-            HistoryChart(history)
-            Spacer(modifier = Modifier.height(12.dp))
+        item { Spacer(modifier = Modifier.height(32.dp)) }
+
+        if (!history.isNullOrEmpty()) {
+            item {
+                HistoryChart(history)
+                Spacer(modifier = Modifier.height(32.dp))
+            }
         }
 
-        exerciseHistory(history)
+        stickyHeader { Text(stringResource(R.string.history)) }
+        item { Spacer(modifier = Modifier.height(8.dp)) }
+
+        when (history?.size) {
+            null -> {}
+            0 -> item { NoHistory() }
+            else -> exerciseHistory(history)
+        }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
@@ -170,7 +185,7 @@ private fun ExerciseDetailContent(
 private fun ExerciseHeader(exercise: ExerciseEntity) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = spacedBy(8.dp)
     ) {
         ExerciseProfile(
             modifier = Modifier.clip(RoundedCornerShape(8.dp)),
@@ -192,23 +207,61 @@ private fun ExerciseSubHeader(exercise: ExerciseEntity) {
 }
 
 private fun LazyListScope.exerciseSets(
-    sets: List<SetEntity>,
+    sets: List<SetEntity>?,
     onAction: (ExerciseDetailAction) -> Unit
 ) {
-    itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
-        ExerciseSet(
-            modifier = Modifier.animateItem(),
-            set = set,
-            index = index,
-            lastIndex = sets.lastIndex,
-            onAction = onAction
-        )
-    }
+    stickyHeader { Text(stringResource(R.string.today)) }
+    item { Spacer(modifier = Modifier.height(8.dp)) }
 
-    item {
-        Spacer(modifier = Modifier.height(12.dp))
-        ActionButton(text = R.string.add_set, icon = R.drawable.add) {
-            onAction(ExerciseDetailAction.AddSet)
+    when (sets?.size) {
+        null -> {}
+        0 -> item { NoSets { onAction(ExerciseDetailAction.AddSet) } }
+        else -> {
+            itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
+                ExerciseSet(
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(vertical = 1.dp),
+                    set = set,
+                    index = index,
+                    lastIndex = sets.lastIndex,
+                    onAction = onAction
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
+                ActionButton(text = R.string.add_set, icon = R.drawable.add) {
+                    onAction(ExerciseDetailAction.AddSet)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoSets(onAddSet: () -> Unit) {
+    NoDataLayout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(126.dp)
+            .clickable(onClick = onAddSet)
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = spacedBy(12.dp)
+        ) {
+            IconIndicator(R.drawable.list_add, R.string.add_set)
+            Column {
+                Text("Log your set for today")
+                Row {
+                    Icon(
+                        painter = painterResource(R.drawable.add),
+                        contentDescription = stringResource(R.string.add_set)
+                    )
+                    Text(stringResource(R.string.add_set))
+                }
+            }
         }
     }
 }
@@ -241,9 +294,7 @@ private fun ExerciseSet(
     }
 
     SwipeToDismissBox(
-        modifier = modifier
-            .padding(vertical = 2.dp)
-            .clip(shape),
+        modifier = modifier.clip(shape),
         state = swipeToDismissState,
         enableDismissFromEndToStart = false,
         onDismiss = {
@@ -274,20 +325,39 @@ private fun ExerciseSet(
                 set = index + 1
             )
 
-            SetField(
-                value = set.weight.toString(),
-                suffix = { Text(stringResource(R.string.kg)) },
-                align = TextAlign.Right,
-                onUpdate = { onAction(ExerciseDetailAction.SetWeight(set, it)) }
+            val customTextSelectionColors = TextSelectionColors(
+                handleColor = Color.Transparent,
+                backgroundColor = LocalTextSelectionColors.current.backgroundColor
             )
 
-            Text(
-                modifier = Modifier.padding(horizontal = 12.dp),
-                text = "x"
-            )
+            CompositionLocalProvider(LocalTextSelectionColors provides customTextSelectionColors) {
+                SetField(
+                    value = set.weight.toString(),
+                    allowDecimal = true,
+                    suffix = { Text(stringResource(R.string.kg)) },
+                    align = TextAlign.Right,
+                    onUpdate = { onAction(ExerciseDetailAction.SetWeight(set, it)) }
+                )
 
-            SetField(set.reps?.toString() ?: "") {
-                onAction(ExerciseDetailAction.SetReps(set, it))
+                Text(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    text = "x"
+                )
+
+                SetField(
+                    value = set.reps?.toString() ?: "",
+                    allowDecimal = false,
+                    align = TextAlign.Left,
+                    hasNextInput = index < lastIndex,
+                    onUpdate = { onAction(ExerciseDetailAction.SetReps(set, it)) }
+                )
+            }
+
+            IconButton(onClick = { onAction(ExerciseDetailAction.DeleteSet(set)) }) {
+                Icon(
+                    painter = painterResource(R.drawable.close),
+                    contentDescription = stringResource(R.string.delete)
+                )
             }
         }
     }
@@ -311,42 +381,61 @@ private fun SetIndicator(modifier: Modifier = Modifier, set: Int) {
 @Composable
 private fun RowScope.SetField(
     value: String,
+    allowDecimal: Boolean,
     suffix: @Composable (() -> Unit)? = null,
     align: TextAlign = TextAlign.Left,
+    hasNextInput: Boolean = true,
     onUpdate: (String) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
 
-    val usernameState = rememberTextFieldState(value)
+    val fieldState = rememberTextFieldState(value)
+    val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(usernameState) {
-        snapshotFlow { usernameState.text.toString() }
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }
             .drop(1)
             .debounce(200.milliseconds)
             .collectLatest { onUpdate(it) }
     }
 
     OutlinedTextField(
-        modifier = Modifier.weight(1f),
-        state = usernameState,
+        modifier = Modifier
+            .weight(1f)
+            .onFocusChanged { focusState ->
+                if (focusState.isFocused) {
+                    coroutineScope.launch {
+                        fieldState.edit { selectAll() }
+                    }
+                }
+            },
+        state = fieldState,
         suffix = suffix,
         colors = TextFieldDefaults.colors(
             unfocusedContainerColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         ),
         keyboardOptions = KeyboardOptions.Default.copy(
-            keyboardType = KeyboardType.Number,
-            imeAction = ImeAction.Done
+            keyboardType = KeyboardType.DecimalSigned,
+            imeAction = ImeAction.Next
         ),
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = LocalTextStyle.current.copy(textAlign = align),
         onKeyboardAction = {
-            val isMovedDown = focusManager.moveFocus(FocusDirection.Next)
-            if (isMovedDown) {
-                return@OutlinedTextField
+            if (!hasNextInput || !focusManager.moveFocus(FocusDirection.Next)) {
+                focusManager.clearFocus()
             }
-
-            focusManager.clearFocus()
+        },
+        inputTransformation = {
+            if (allowDecimal) {
+                if (!asCharSequence().matches(Regex("^(\\d+(\\.\\d*)?)?$"))) {
+                    revertAllChanges()
+                }
+            } else {
+                if (!asCharSequence().all(Char::isDigit)) {
+                    revertAllChanges()
+                }
+            }
         },
         outputTransformation = OutputTransformation {
             if (
@@ -360,17 +449,38 @@ private fun RowScope.SetField(
     )
 }
 
+@Composable
+private fun NoHistory() {
+    NoDataLayout(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = spacedBy(8.dp)
+        ) {
+            IconIndicator(R.drawable.calendar, R.string.history)
+            Text(stringResource(R.string.noHistoryYet))
+            Text(stringResource(R.string.pastSessionsWillShowUpHere))
+        }
+    }
+}
 
 @Composable
 private fun HistoryChart(history: Map<Long, List<SetEntity>>) {
+    if (history.isEmpty()) {
+        return
+    }
+
     val modelProducer = remember { CartesianChartModelProducer() }
 
+    val dates = remember(history) { history.keys.toList() }
+
     LaunchedEffect(history) {
-        val x = history.keys
-        val y = history.values.map { it.maxOf(SetEntity::weight) }
+        val weights = history.values.map { it.maxOf(SetEntity::weight) }
 
         modelProducer.runTransaction {
-            lineModel { series(x = x, y = y) }
+            lineModel { series(weights) }
         }
     }
 
@@ -386,17 +496,29 @@ private fun HistoryChart(history: Map<Long, List<SetEntity>>) {
             Spacer(modifier = Modifier.height(8.dp))
 
             CartesianChartHost(
-                modifier = Modifier,
-                scrollState = rememberVicoScrollState(scrollEnabled = false),
+                zoomState = rememberVicoZoomState(
+                    zoomEnabled = false,
+                    initialZoom = Zoom.fixed(value = 0f)
+                ),
                 chart = rememberCartesianChart(
                     rememberLineCartesianLayer(
                         lineProvider = LineCartesianLayer.LineProvider.series(
                             LineCartesianLayer.rememberLine(
                                 fill = LineCartesianLayer.LineFill.single(Fill(MaterialTheme.colorScheme.primary)),
                                 areaFill = LineCartesianLayer.AreaFill.single(
-                                    Fill(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    Fill(
+                                        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+                                    )
                                 ),
-                                interpolator = LineCartesianLayer.Interpolator.catmullRom(),
+                                pointProvider = LineCartesianLayer.PointProvider.single(
+                                    LineCartesianLayer.Point(
+                                        component = rememberShapeComponent(
+                                            fill = Fill(MaterialTheme.colorScheme.primary),
+                                            shape = RoundedCornerShape(50.dp)
+                                        ),
+                                        size = 8.dp
+                                    )
+                                )
                             )
                         ),
                     ),
@@ -410,23 +532,19 @@ private fun HistoryChart(history: Map<Long, List<SetEntity>>) {
                         guideline = null,
                         tick = null,
                         valueFormatter = { _, value, _ ->
-                            formatDate(value.toLong(), "dd.MM")
-                        }
+                            dates.getOrNull(value.toInt())?.let { formatDate(it, "dd.MM") } ?: " "
+                        },
+                        itemPlacer = remember { HorizontalAxis.ItemPlacer.aligned() }
                     ),
                 ),
                 modelProducer = modelProducer,
+                animationSpec = null
             )
         }
     }
 }
 
 private fun LazyListScope.exerciseHistory(history: Map<Long, List<SetEntity>>) {
-    stickyHeader { Text(stringResource(R.string.history)) }
-
-    item {
-        Spacer(modifier = Modifier.height(8.dp))
-    }
-
     history.forEach { (date, sets) ->
         item {
             OutlinedCard(modifier = Modifier.fillMaxWidth()) {
@@ -436,10 +554,10 @@ private fun LazyListScope.exerciseHistory(history: Map<Long, List<SetEntity>>) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     sets.forEachIndexed { index, set ->
-                        Row {
+                        Row(modifier = Modifier.padding(vertical = 1.dp)) {
                             SetIndicator(set = index + 1)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("${set.weight} ${stringResource(R.string.kg)} x ${set.reps}")
+                            Text("${Formatter.formatDecimal(set.weight)} ${stringResource(R.string.kg)} ${set.reps?.let { "x $it" }}")
                         }
                     }
                 }
@@ -483,6 +601,13 @@ private fun PreviewExerciseDetail() {
                         weight = 2.0,
                         reps = 5,
                         date = 0
+                    ),
+                    SetEntity(
+                        id = 1,
+                        exerciseId = 0,
+                        weight = 2.0,
+                        reps = 5,
+                        date = 0
                     )
                 ),
                 history = mapOf(
@@ -493,13 +618,29 @@ private fun PreviewExerciseDetail() {
                             weight = 2.0,
                             reps = 5,
                             date = 0
+                        ),
+                        SetEntity(
+                            id = 1,
+                            exerciseId = 0,
+                            weight = 3.0,
+                            reps = 5,
+                            date = 0
                         )
                     ),
                     1791126146141 to listOf(
                         SetEntity(
                             id = 0,
                             exerciseId = 0,
-                            weight = 2.0,
+                            weight = 5.0,
+                            reps = 5,
+                            date = 0
+                        )
+                    ),
+                    1781522146141 to listOf(
+                        SetEntity(
+                            id = 0,
+                            exerciseId = 0,
+                            weight = 10.0,
                             reps = 5,
                             date = 0
                         )

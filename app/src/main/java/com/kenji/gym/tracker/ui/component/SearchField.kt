@@ -3,7 +3,9 @@ package com.kenji.gym.tracker.ui.component
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,5 +33,15 @@ fun SearchField(
             )
         },
         shape = RoundedCornerShape(8.dp),
+        trailingIcon = {
+            if (queryState.text.isNotEmpty()) {
+                IconButton(onClick = { queryState.clearText() }) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = stringResource(R.string.clear)
+                    )
+                }
+            }
+        }
     )
 }
