@@ -31,7 +31,6 @@ import com.kenji.gym.tracker.ui.component.input.EquipmentChip
 import com.kenji.gym.tracker.ui.component.input.FormTextField
 import com.kenji.gym.tracker.ui.component.input.MuscleGroupChip
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModifyExerciseScreen(viewModel: ModifyExerciseViewModel, onBackPressed: () -> Unit) {
     val state = viewModel.state

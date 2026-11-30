@@ -1,8 +1,12 @@
 <resources>
-    <string name="app_name">GymTracker</string>
+    <string name="app_name">Gym Tracker</string>
     <string name="go_back">Go Back</string>
     <string name="search">Search</string>
     <string name="search_exercises">Search exercises</string>
+    <string name="exercises">Exercises</string>
+    <string name="rest_day">Rest day</string>
+    <string name="workouts">Workouts</string>
+    <string name="weekly_plan">Weekly plan</string>
     <string name="create">Create</string>
     <string name="save">Save</string>
     <string name="new_exercise">New Exercise</string>
@@ -15,12 +19,21 @@
     <string name="close">Close</string>
     <string name="clear">Clear</string>
     <string name="add_set">Add set</string>
+    <string name="add_exercise">Add exercise</string>
+    <string name="no_exercises_yet">No exercises yet</string>
+    <string name="create_exercise">Create Exercise</string>
     <string name="delete">Delete</string>
     <string name="today">Today</string>
     <string name="history">History</string>
     <string name="kg">kg</string>
     <string name="progress">Progress</string>
     <string name="reps">reps</string>
-    <string name="noHistoryYet">No history yet</string>
-    <string name="pastSessionsWillShowUpHere">Past sessions will show up here</string>
+    <string name="no_history_yet">No history yet</string>
+    <string name="past_sessions_will_show_up_here">Past sessions will show up here</string>
+    <string name="no_exercises_planned">No exercises planned</string>
+    <string name="amount_selected">%1$d selected</string>
+    <plurals name="exercises">
+        <item quantity="one">exercise</item>
+        <item quantity="other">exercises</item>
+    </plurals>
 </resources>

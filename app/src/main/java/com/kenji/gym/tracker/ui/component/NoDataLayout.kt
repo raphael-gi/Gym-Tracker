@@ -14,20 +14,28 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun NoDataLayout(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val borderColor = MaterialTheme.colorScheme.surfaceContainerHighest
-
     Column(
-        modifier = modifier.drawBehind {
-            drawRoundRect(
-                color = borderColor,
-                cornerRadius = CornerRadius(8.dp.toPx()),
-                style = Stroke(
-                    width = 2f,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
-                )
-            )
-        },
+        modifier = modifier.dashedBorder(),
         verticalArrangement = Arrangement.Center,
         content = content
     )
+}
+
+@Composable
+fun Modifier.dashedBorder(): Modifier {
+    val borderColor = MaterialTheme.colorScheme.surfaceContainerHighest
+
+    return drawBehind {
+        drawRoundRect(
+            color = borderColor,
+            cornerRadius = CornerRadius(8.dp.toPx()),
+            style = Stroke(
+                width = 2f,
+                pathEffect = PathEffect.dashPathEffect(
+                    floatArrayOf(10f, 10f),
+                    0f
+                )
+            )
+        )
+    }
 }

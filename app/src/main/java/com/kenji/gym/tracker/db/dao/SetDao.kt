@@ -1,9 +1,9 @@
 package com.kenji.gym.tracker.db.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Query
-import androidx.room.Upsert
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Query
+import androidx.room3.Upsert
 import com.kenji.gym.tracker.entity.SetEntity
 import kotlinx.coroutines.flow.Flow
 

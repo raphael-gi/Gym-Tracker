@@ -2,7 +2,7 @@ package com.kenji.gym.tracker.ui.screen.exercise.list
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +38,8 @@ import com.kenji.gym.tracker.entity.Equipment
 import com.kenji.gym.tracker.entity.ExerciseEntity
 import com.kenji.gym.tracker.entity.MuscleGroup
 import com.kenji.gym.tracker.ui.component.ExerciseProfile
+import com.kenji.gym.tracker.ui.component.FullScreenLoading
+import com.kenji.gym.tracker.ui.component.NoExercises
 import com.kenji.gym.tracker.ui.component.SearchField
 import com.kenji.gym.tracker.ui.component.input.MuscleGroupChip
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
@@ -47,7 +49,6 @@ fun ExerciseListScreen(
     viewModel: ExerciseListViewModel = hiltViewModel(),
     onSelectExercise: (ExerciseEntity) -> Unit,
     onAddExercise: () -> Unit,
-    onSelectWorkouts: () -> Unit
 ) {
     val state = viewModel.state
 
@@ -57,13 +58,14 @@ fun ExerciseListScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is ExerciseListEffect.ExerciseSelected -> onSelectExercise(effect.exercise)
+                ExerciseListEffect.AddExercise -> onAddExercise()
             }
         }
     }
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddExercise) {
+            FloatingActionButton(onClick = { viewModel.onAction(ExerciseListAction.AddExercise) }) {
                 Icon(
                     painter = painterResource(R.drawable.add),
                     contentDescription = stringResource(R.string.create)
@@ -89,7 +91,7 @@ fun ExerciseListScreen(
 @Composable
 private fun ExerciseListContent(
     modifier: Modifier = Modifier,
-    exercises: List<ExerciseEntity>,
+    exercises: List<ExerciseEntity>?,
     queryState: TextFieldState,
     muscleGroup: MuscleGroup?,
     onAction: (ExerciseListAction) -> Unit
@@ -105,7 +107,7 @@ private fun ExerciseListContent(
 
         Row(
             modifier = Modifier.horizontalScroll(scrollState),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = spacedBy(5.dp)
         ) {
             InputChip(
                 selected = muscleGroup == null,
@@ -132,14 +134,18 @@ private fun ExerciseListContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Fixed(2),
-            verticalItemSpacing = 8.dp,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(items = exercises, key = ExerciseEntity::id) { exercise ->
-                ExerciseCard(exercise) {
-                    onAction(ExerciseListAction.SelectExercise(exercise))
+        when (exercises?.size) {
+            null -> FullScreenLoading()
+            0 -> NoExercises { onAction(ExerciseListAction.AddExercise) }
+            else -> LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
+                verticalItemSpacing = 8.dp,
+                horizontalArrangement = spacedBy(8.dp)
+            ) {
+                items(items = exercises, key = ExerciseEntity::id) { exercise ->
+                    ExerciseCard(exercise) {
+                        onAction(ExerciseListAction.SelectExercise(exercise))
+                    }
                 }
             }
         }

@@ -36,18 +36,6 @@ fun muscleGroupColorContainer(muscleGroup: MuscleGroup): Color {
 }
 
 @Composable
-fun muscleGroupColorOnContainer(muscleGroup: MuscleGroup): Color {
-    return when (muscleGroup) {
-        MuscleGroup.BACK -> MaterialTheme.colorScheme.backOnContainer
-        MuscleGroup.CHEST -> MaterialTheme.colorScheme.chestOnContainer
-        MuscleGroup.LEGS -> MaterialTheme.colorScheme.legsOnContainer
-        MuscleGroup.ARMS -> MaterialTheme.colorScheme.armsOnContainer
-        MuscleGroup.SHOULDERS -> MaterialTheme.colorScheme.shouldersOnContainer
-        MuscleGroup.CORE -> MaterialTheme.colorScheme.coreOnContainer
-    }
-}
-
-@Composable
 fun muscleGroupColorAccent(muscleGroup: MuscleGroup): Color {
     return when (muscleGroup) {
         MuscleGroup.BACK -> MaterialTheme.colorScheme.backAccent

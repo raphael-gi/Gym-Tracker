@@ -21,8 +21,11 @@ sealed interface Route : NavKey {
     @Serializable
     data object Workouts : Route
 
-    companion object {
-    }
+    @Serializable
+    data class Workout(val day: Int) : Route
+
+    @Serializable
+    data class ExerciseSelector(val day: Int) : Route
 }
 
 @Composable

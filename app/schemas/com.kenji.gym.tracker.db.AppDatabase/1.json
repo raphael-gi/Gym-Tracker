@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "203e06acd7cee15ddb758a0bb275e20f",
+    "identityHash": "bb9b390774137d5b28ce704c23ed3b32",
     "entities": [
       {
         "tableName": "exercise",
@@ -47,7 +47,7 @@
       },
       {
         "tableName": "set",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `exerciseId` INTEGER NOT NULL, `reps` INTEGER, `weight` REAL NOT NULL, `date` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `exerciseId` INTEGER NOT NULL, `weight` REAL NOT NULL, `reps` INTEGER, `date` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -62,15 +62,15 @@
             "notNull": true
           },
           {
-            "fieldPath": "reps",
-            "columnName": "reps",
-            "affinity": "INTEGER"
-          },
-          {
             "fieldPath": "weight",
             "columnName": "weight",
             "affinity": "REAL",
             "notNull": true
+          },
+          {
+            "fieldPath": "reps",
+            "columnName": "reps",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "date",
@@ -87,12 +87,12 @@
         }
       },
       {
-        "tableName": "workout",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dayOfWeek` INTEGER NOT NULL)",
+        "tableName": "workout_exercise",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`order` INTEGER NOT NULL, `dayOfWeek` INTEGER NOT NULL, `exerciseId` INTEGER NOT NULL, PRIMARY KEY(`dayOfWeek`, `exerciseId`))",
         "fields": [
           {
-            "fieldPath": "id",
-            "columnName": "id",
+            "fieldPath": "order",
+            "columnName": "order",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -101,19 +101,48 @@
             "columnName": "dayOfWeek",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "exerciseId",
+            "columnName": "exerciseId",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
-          "autoGenerate": true,
+          "autoGenerate": false,
           "columnNames": [
-            "id"
+            "dayOfWeek",
+            "exerciseId"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_workout_exercise_dayOfWeek_order",
+            "unique": false,
+            "columnNames": [
+              "dayOfWeek",
+              "order"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_workout_exercise_dayOfWeek_order` ON `${TABLE_NAME}` (`dayOfWeek`, `order`)"
+          },
+          {
+            "name": "index_workout_exercise_dayOfWeek_exerciseId",
+            "unique": false,
+            "columnNames": [
+              "dayOfWeek",
+              "exerciseId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_workout_exercise_dayOfWeek_exerciseId` ON `${TABLE_NAME}` (`dayOfWeek`, `exerciseId`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '203e06acd7cee15ddb758a0bb275e20f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bb9b390774137d5b28ce704c23ed3b32')"
     ]
   }
 }

@@ -36,10 +36,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxDefaults
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
@@ -75,6 +71,7 @@ import com.kenji.gym.tracker.ui.component.ExerciseProfile
 import com.kenji.gym.tracker.ui.component.FullScreenLoading
 import com.kenji.gym.tracker.ui.component.IconIndicator
 import com.kenji.gym.tracker.ui.component.NoDataLayout
+import com.kenji.gym.tracker.ui.component.SwipeToDelete
 import com.kenji.gym.tracker.ui.component.button.ActionButton
 import com.kenji.gym.tracker.ui.component.button.NavBackButton
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
@@ -284,37 +281,10 @@ private fun ExerciseSet(
         bottomEnd = bottomRadius,
     )
 
-    val position = SwipeToDismissBoxDefaults.positionalThreshold
-
-    val swipeToDismissState = remember(set.id) {
-        SwipeToDismissBoxState(
-            initialValue = SwipeToDismissBoxValue.Settled,
-            positionalThreshold = position
-        )
-    }
-
-    SwipeToDismissBox(
+    SwipeToDelete(
         modifier = modifier.clip(shape),
-        state = swipeToDismissState,
-        enableDismissFromEndToStart = false,
-        onDismiss = {
-            onAction(ExerciseDetailAction.DeleteSet(set))
-        },
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                Icon(
-                    modifier = Modifier.padding(8.dp),
-                    painter = painterResource(R.drawable.delete),
-                    contentDescription = stringResource(R.string.delete),
-                    tint = MaterialTheme.colorScheme.onErrorContainer
-                )
-            }
-        }
+        stateKey = set.id,
+        onDelete = { onAction(ExerciseDetailAction.DeleteSet(set)) }
     ) {
         Row(
             modifier = Modifier.background(color = MaterialTheme.colorScheme.surfaceContainer),
@@ -460,8 +430,8 @@ private fun NoHistory() {
             verticalArrangement = spacedBy(8.dp)
         ) {
             IconIndicator(R.drawable.calendar, R.string.history)
-            Text(stringResource(R.string.noHistoryYet))
-            Text(stringResource(R.string.pastSessionsWillShowUpHere))
+            Text(stringResource(R.string.no_history_yet))
+            Text(stringResource(R.string.past_sessions_will_show_up_here))
         }
     }
 }

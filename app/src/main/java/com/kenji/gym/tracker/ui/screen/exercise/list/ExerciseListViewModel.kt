@@ -46,7 +46,7 @@ class ExerciseListViewModel @Inject constructor(dao: ExerciseDao) : ViewModel() 
     ) {
         val exercises by remember(query, muscleGroup) {
             dao.getExercises(query, muscleGroup)
-        }.collectAsState(initial = emptyList())
+        }.collectAsState(initial = null)
 
         ExerciseListState(exercises = exercises, queryState = queryState, muscleGroup = muscleGroup)
     }
@@ -58,6 +58,7 @@ class ExerciseListViewModel @Inject constructor(dao: ExerciseDao) : ViewModel() 
         when (action) {
             is ExerciseListAction.SelectExercise -> onSelectExercise(action.exercise)
             is ExerciseListAction.SelectMuscleGroup -> onSelectMuscleGroup(action.muscleGroup)
+            ExerciseListAction.AddExercise -> onAddExercise()
         }
     }
 
@@ -70,5 +71,11 @@ class ExerciseListViewModel @Inject constructor(dao: ExerciseDao) : ViewModel() 
     private fun onSelectMuscleGroup(muscleGroup: MuscleGroup?) {
         this.muscleGroup = if (muscleGroup == this.muscleGroup) null
         else muscleGroup
+    }
+
+    private fun onAddExercise() {
+        viewModelScope.launch {
+            _effect.send(ExerciseListEffect.AddExercise)
+        }
     }
 }

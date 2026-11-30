@@ -1,9 +1,9 @@
 package com.kenji.gym.tracker.db.dao
 
-import androidx.room.Dao
-import androidx.room.Query
-import androidx.room.Transaction
-import androidx.room.Upsert
+import androidx.room3.Dao
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Upsert
 import com.kenji.gym.tracker.entity.ExerciseEntity
 import com.kenji.gym.tracker.entity.MuscleGroup
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +18,7 @@ interface ExerciseDao {
         AND :muscleGroup IS NULL OR exercise.muscleGroup = :muscleGroup
     """
     )
-    fun getExercises(query: String, muscleGroup: MuscleGroup?): Flow<List<ExerciseEntity>>
+    fun getExercises(query: String = "", muscleGroup: MuscleGroup? = null): Flow<List<ExerciseEntity>>
 
     @Transaction
     @Query("SELECT * FROM exercise WHERE id = :id")

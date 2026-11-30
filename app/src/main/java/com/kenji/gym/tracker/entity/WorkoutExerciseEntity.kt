@@ -1,9 +1,15 @@
 package com.kenji.gym.tracker.entity
 
-import androidx.room.Entity
+import androidx.room3.Entity
+import androidx.room3.Index
 
-@Entity(tableName = "workout_exercise", primaryKeys = ["workoutId", "exerciseId"])
+@Entity(
+    tableName = "workout_exercise",
+    primaryKeys = ["dayOfWeek", "exerciseId"],
+    indices = [Index("dayOfWeek", "order"), Index("dayOfWeek", "exerciseId")]
+)
 data class WorkoutExerciseEntity(
-    val workoutId: Long,
+    val order: Int,
+    val dayOfWeek: Int,
     val exerciseId: Long
 )
