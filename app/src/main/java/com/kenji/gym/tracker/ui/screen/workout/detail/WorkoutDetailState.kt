@@ -12,6 +12,7 @@ sealed interface WorkoutDetailAction {
     data object AddExercise : WorkoutDetailAction
     data class DeleteExercise(val exercise: ExerciseEntity) : WorkoutDetailAction
     data class SelectExercise(val exercise: ExerciseEntity) : WorkoutDetailAction
+    data class Reorder(val exerciseId: Long, val from: Int, val to: Int) : WorkoutDetailAction
 }
 
 sealed interface WorkoutDetailEffect {

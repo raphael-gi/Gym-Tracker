@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.kenji.gym.tracker.db.dao.WorkoutDao
 import com.kenji.gym.tracker.entity.DayOfWeek
 import com.kenji.gym.tracker.entity.ExerciseEntity
+import com.kenji.gym.tracker.entity.WorkoutExerciseEntity
 import com.kenji.gym.tracker.ui.Route
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -49,6 +50,7 @@ class WorkoutDetailViewModel @AssistedInject constructor(
             WorkoutDetailAction.AddExercise -> onAddExercise()
             is WorkoutDetailAction.DeleteExercise -> onDeleteExercise(action.exercise)
             is WorkoutDetailAction.SelectExercise -> onSelectExercise(action.exercise)
+            is WorkoutDetailAction.Reorder -> onReorder(action.exerciseId, action.from, action.to)
         }
     }
 
@@ -65,6 +67,22 @@ class WorkoutDetailViewModel @AssistedInject constructor(
     private fun onSelectExercise(exercise: ExerciseEntity) {
         viewModelScope.launch {
             _effect.send(WorkoutDetailEffect.ExerciseSelected(exercise))
+        }
+    }
+
+    private fun onReorder(exerciseId: Long, from: Int, to: Int) {
+        if (from == to) {
+            return
+        }
+
+        val workoutExercise = WorkoutExerciseEntity(
+            order = from,
+            dayOfWeek = dayOfWeek.ordinal,
+            exerciseId = exerciseId
+        )
+
+        viewModelScope.launch {
+            dao.reorder(workoutExercise, to)
         }
     }
 }

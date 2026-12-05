@@ -3,6 +3,7 @@ package com.kenji.gym.tracker.ui.screen.workout.list
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ import com.kenji.gym.tracker.entity.Equipment
 import com.kenji.gym.tracker.entity.ExerciseEntity
 import com.kenji.gym.tracker.entity.MuscleGroup
 import com.kenji.gym.tracker.ui.component.ExerciseProfile
+import com.kenji.gym.tracker.ui.component.FullScreenLoading
 import com.kenji.gym.tracker.ui.component.IconIndicator
 import com.kenji.gym.tracker.ui.component.dashedBorder
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
@@ -61,12 +63,14 @@ fun WorkoutListScreen(
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.weekly_plan)) }) }
     ) { innerPadding ->
-        state.days?.let {
-            WorkoutListContent(
-                modifier = Modifier.padding(innerPadding),
-                days = it,
-                onAction = viewModel::onAction
-            )
+        Column(modifier = Modifier.padding(innerPadding)) {
+            when (state.days) {
+                null -> FullScreenLoading()
+                else -> WorkoutListContent(
+                    days = state.days,
+                    onAction = viewModel::onAction
+                )
+            }
         }
     }
 }
@@ -80,22 +84,22 @@ private fun WorkoutListContent(
     val today = remember { java.time.LocalDate.now().dayOfWeek }
 
     LazyColumn(
-        modifier = modifier.padding(horizontal = 8.dp),
+        modifier = modifier,
+        contentPadding = PaddingValues(8.dp),
         verticalArrangement = spacedBy(8.dp)
     ) {
         items(DayOfWeek.entries) { dayOfWeek ->
             val exercises = remember(dayOfWeek) { days[dayOfWeek.ordinal] }
 
+            val isToday = dayOfWeek.ordinal == today.ordinal
+
+            val border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary).takeIf { isToday }
+
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (exercises?.size == 0) {
-                            Modifier.dashedBorder()
-                        } else Modifier
-                    ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                    .takeIf { dayOfWeek.ordinal == today.ordinal },
+                    .then(if (exercises?.size == 0) Modifier.dashedBorder() else Modifier),
+                border = border,
                 colors = if (exercises?.size == 0) CardDefaults.outlinedCardColors()
                 else CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 onClick = { onAction(WorkoutListAction.SelectWorkout(dayOfWeek)) }
@@ -105,58 +109,58 @@ private fun WorkoutListContent(
 
                     when (exercises?.size) {
                         null -> {}
-                        0 -> Row(horizontalArrangement = spacedBy(8.dp)) {
-                            Icon(
-                                painter = painterResource(R.drawable.rest_day),
-                                contentDescription = stringResource(R.string.rest_day)
-                            )
-                            Text(stringResource(R.string.rest_day))
-                        }
-
-                        else -> {
-                            val muscleGroups = exercises
-                                .distinctBy { it.muscleGroup }
-                                .joinToString(" · ") { it.muscleGroup.toString() }
-
-                            Text(muscleGroups)
-
-                            LazyRow(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = spacedBy(8.dp)
-                            ) {
-                                items(exercises.take(EXERCISE_DISPLAY_LIMIT)) {
-                                    ExerciseProfile(
-                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                                        exercise = it
-                                    )
-                                }
-
-                                item {
-                                    if (exercises.size > EXERCISE_DISPLAY_LIMIT) {
-                                        IconIndicator(modifier = Modifier.aspectRatio(1f)) {
-                                            Text(
-                                                modifier = Modifier.padding(10.dp),
-                                                text = "+${exercises.size - EXERCISE_DISPLAY_LIMIT}"
-                                            )
-                                        }
-                                    }
-                                }
-
-                                item {
-                                    Text(
-                                        "${exercises.size} ${
-                                            pluralStringResource(
-                                                R.plurals.exercises,
-                                                exercises.size
-                                            )
-                                        }"
-                                    )
-                                }
-                            }
-                        }
+                        0 -> RestDayContent()
+                        else -> TrainingDayContent(exercises)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RestDayContent() {
+    Row(horizontalArrangement = spacedBy(8.dp)) {
+        Icon(
+            painter = painterResource(R.drawable.rest_day),
+            contentDescription = stringResource(R.string.rest_day)
+        )
+        Text(stringResource(R.string.rest_day))
+    }
+}
+
+@Composable
+private fun TrainingDayContent(exercises: List<ExerciseEntity>) {
+    val muscleGroups = exercises
+        .distinctBy { it.muscleGroup }
+        .joinToString(" · ") { it.muscleGroup.toString() }
+
+    Text(muscleGroups)
+
+    LazyRow(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = spacedBy(8.dp)
+    ) {
+        items(exercises.take(EXERCISE_DISPLAY_LIMIT)) {
+            ExerciseProfile(
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)),
+                exercise = it
+            )
+        }
+
+        item {
+            if (exercises.size > EXERCISE_DISPLAY_LIMIT) {
+                IconIndicator(modifier = Modifier.aspectRatio(1f)) {
+                    Text(
+                        modifier = Modifier.padding(10.dp),
+                        text = "+${exercises.size - EXERCISE_DISPLAY_LIMIT}"
+                    )
+                }
+            }
+        }
+
+        item {
+            Text("${exercises.size} ${pluralStringResource(R.plurals.exercises, exercises.size)}")
         }
     }
 }
@@ -165,15 +169,15 @@ private fun WorkoutListContent(
 @Preview
 @Composable
 private fun PreviewWorkoutList() {
-    GymTrackerTheme(darkTheme = true) {
-        val dummyExercise = ExerciseEntity(
-            id = 0,
-            name = "Core Thing",
-            description = null,
-            muscleGroup = MuscleGroup.CORE,
-            equipment = Equipment.DUMBBELL
-        )
+    val dummyExercise = ExerciseEntity(
+        id = 0,
+        name = "Core Thing",
+        description = null,
+        muscleGroup = MuscleGroup.CORE,
+        equipment = Equipment.DUMBBELL
+    )
 
+    GymTrackerTheme(darkTheme = true) {
         Surface {
             WorkoutListContent(
                 days = mapOf(

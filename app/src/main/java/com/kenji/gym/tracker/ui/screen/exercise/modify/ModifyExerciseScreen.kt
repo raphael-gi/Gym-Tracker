@@ -1,15 +1,16 @@
 package com.kenji.gym.tracker.ui.screen.exercise.modify
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -20,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kenji.gym.tracker.R
@@ -34,6 +37,8 @@ import com.kenji.gym.tracker.ui.component.input.MuscleGroupChip
 @Composable
 fun ModifyExerciseScreen(viewModel: ModifyExerciseViewModel, onBackPressed: () -> Unit) {
     val state = viewModel.state
+
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -65,7 +70,11 @@ fun ModifyExerciseScreen(viewModel: ModifyExerciseViewModel, onBackPressed: () -
         ModifyExerciseContent(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { focusManager.clearFocus() })
+                },
             nameState = state.nameState,
             descriptionState = state.descriptionState,
             muscleGroup = state.muscleGroup,

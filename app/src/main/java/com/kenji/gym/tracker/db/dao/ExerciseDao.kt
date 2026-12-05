@@ -1,6 +1,7 @@
 package com.kenji.gym.tracker.db.dao
 
 import androidx.room3.Dao
+import androidx.room3.MapColumn
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
@@ -18,7 +19,21 @@ interface ExerciseDao {
         AND :muscleGroup IS NULL OR exercise.muscleGroup = :muscleGroup
     """
     )
-    fun getExercises(query: String = "", muscleGroup: MuscleGroup? = null): Flow<List<ExerciseEntity>>
+    fun getExercises(
+        query: String = "",
+        muscleGroup: MuscleGroup? = null
+    ): Flow<List<ExerciseEntity>>
+
+    @Query(
+        """
+        SELECT *
+        FROM exercise
+        WHERE name LIKE '%' || :query || '%'
+    """
+    )
+    fun getExercisesByMuscleGroup(
+        query: String = "",
+    ): Flow<Map<@MapColumn("muscleGroup") MuscleGroup, List<ExerciseEntity>>>
 
     @Transaction
     @Query("SELECT * FROM exercise WHERE id = :id")
