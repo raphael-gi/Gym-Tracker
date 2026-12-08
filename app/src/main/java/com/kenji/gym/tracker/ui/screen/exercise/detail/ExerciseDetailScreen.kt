@@ -75,7 +75,6 @@ import com.kenji.gym.tracker.ui.component.SwipeToDelete
 import com.kenji.gym.tracker.ui.component.button.ActionButton
 import com.kenji.gym.tracker.ui.component.button.NavBackButton
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
-import com.kenji.gym.tracker.util.Formatter
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
@@ -163,8 +162,10 @@ private fun ExerciseDetailContent(
             }
         }
 
-        stickyHeader { Text(stringResource(R.string.history)) }
-        item { Spacer(modifier = Modifier.height(8.dp)) }
+        item {
+            Text(stringResource(R.string.history))
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         when (history?.size) {
             null -> {}
@@ -207,8 +208,10 @@ private fun LazyListScope.exerciseSets(
     sets: List<SetEntity>?,
     onAction: (ExerciseDetailAction) -> Unit
 ) {
-    stickyHeader { Text(stringResource(R.string.today)) }
-    item { Spacer(modifier = Modifier.height(8.dp)) }
+    item {
+        Text(stringResource(R.string.today))
+        Spacer(modifier = Modifier.height(8.dp))
+    }
 
     when (sets?.size) {
         null -> {}
@@ -527,7 +530,7 @@ private fun LazyListScope.exerciseHistory(history: Map<Long, List<SetEntity>>) {
                         Row(modifier = Modifier.padding(vertical = 1.dp)) {
                             SetIndicator(set = index + 1)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("${Formatter.formatDecimal(set.weight)} ${stringResource(R.string.kg)} ${set.reps?.let { "x $it" }}")
+                            Text(set.toString())
                         }
                     }
                 }
@@ -540,8 +543,10 @@ private fun LazyListScope.exerciseHistory(history: Map<Long, List<SetEntity>>) {
 
 private fun LazyListScope.exerciseDescription(exercise: ExerciseEntity) {
     exercise.description?.let { description ->
-        stickyHeader { Text(stringResource(R.string.description)) }
-        item { Text(description) }
+        item {
+            Text(stringResource(R.string.description))
+            Text(description)
+        }
     }
 }
 
