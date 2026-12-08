@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.kenji.gym.tracker.R
 import com.kenji.gym.tracker.entity.DayOfWeek
 import com.kenji.gym.tracker.entity.ExerciseEntity
-import com.kenji.gym.tracker.entity.WorkoutExerciseEntity
 import com.kenji.gym.tracker.ui.component.ExerciseCell
 import com.kenji.gym.tracker.ui.component.FullScreenLoading
 import com.kenji.gym.tracker.ui.component.NoExercisesPlanned
@@ -68,192 +67,192 @@ fun WorkoutDetailScreen(
             )
         }
     ) { innerPadding ->
-        WorkoutDetailContent(
-            modifier = Modifier.padding(innerPadding),
-            exercises = state.exercises,
-            onAction = viewModel::onAction
-        )
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(8.dp)
+        ) {
+            when (state.exercises?.size) {
+                null -> FullScreenLoading()
+                0 -> NoExercisesPlanned { viewModel.onAction(WorkoutDetailAction.AddExercise) }
+                else -> WorkoutDetailContent(
+                    exercises = state.exercises,
+                    onAction = viewModel::onAction
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun WorkoutDetailContent(
-    modifier: Modifier = Modifier,
-    exercises: List<ExerciseEntity>?,
+    exercises: List<ExerciseEntity>,
     onAction: (WorkoutDetailAction) -> Unit
 ) {
-    Box(modifier = modifier.padding(8.dp)) {
-        when (exercises?.size) {
-            null -> FullScreenLoading()
-            0 -> NoExercisesPlanned { onAction(WorkoutDetailAction.AddExercise) }
-            else -> {
-                val listState = rememberLazyListState()
+    val listState = rememberLazyListState()
 
-                var draggedIndex by remember { mutableIntStateOf(-1) }
-                var targetIndex by remember { mutableIntStateOf(-1) }
+    var draggedIndex by remember { mutableIntStateOf(-1) }
+    var targetIndex by remember { mutableIntStateOf(-1) }
 
-                LazyColumn(
-                    modifier = Modifier.pointerInput(Unit) {
-                        /*
-                        awaitEachGesture {
-                            try {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                val drag = awaitLongPressOrCancellation(down.id)
-                                    ?: return@awaitEachGesture
+    LazyColumn(
+        modifier = Modifier.pointerInput(Unit) {
+            /*
+            awaitEachGesture {
+                try {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val drag = awaitLongPressOrCancellation(down.id)
+                        ?: return@awaitEachGesture
 
-                                val from = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    drag.position.y >= it.offset && drag.position.y <= it.size + it.offset
-                                } ?: return@awaitEachGesture
+                    val from = listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                        drag.position.y >= it.offset && drag.position.y <= it.size + it.offset
+                    } ?: return@awaitEachGesture
 
-                                draggedIndex = from.index
+                    draggedIndex = from.index
 
-                                var pointer = drag.id
-                                var change: PointerInputChange? = null
+                    var pointer = drag.id
+                    var change: PointerInputChange? = null
 
-                                while (change == null || change.pressed) {
-                                    change = awaitVerticalDragOrCancellation(pointer)
+                    while (change == null || change.pressed) {
+                        change = awaitVerticalDragOrCancellation(pointer)
 
-                                    if (change != null) {
-                                        dragOffset += change.positionChange().y
-                                        pointer = change.id
-                                    }
-                                }
-
-                                val to = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    change.position.y >= it.offset && change.position.y <= it.size + it.offset
-                                }
-
-                                draggedIndex = -1
-                                dragOffset = 0f
-
-                                println("From: ${from.index}, To: ${to?.index}")
-
-                                /*
-                            if (
-                                drag(drag.id) {
-                                    onDrag(it, it.positionChange())
-                                    it.consume()
-                                }
-                            ) {
-                                // consume up if we quit drag gracefully with the up
-                                currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
-                                onDragEnd()
-                            } else {
-                                onDragCancel()
-                            }
-                             */
-                            } catch (c: CancellationException) {
-                                throw c
-                            }
+                        if (change != null) {
+                            dragOffset += change.positionChange().y
+                            pointer = change.id
                         }
-                         */
+                    }
 
-                        /*
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { offset ->
-                                val selected = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    offset.y >= it.offset && offset.y <= it.size + it.offset
-                                }
+                    val to = listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                        change.position.y >= it.offset && change.position.y <= it.size + it.offset
+                    }
 
-                                selected?.index?.let { draggedIndex = it }
-                            },
-                            onDrag = { change, amount ->
-                                dragOffset += amount.y
+                    draggedIndex = -1
+                    dragOffset = 0f
 
-                                val info = listState.layoutInfo
-                                    .visibleItemsInfo
-                                    .firstOrNull {
-                                        it.index == draggedIndex
-                                    } ?: return@detectDragGesturesAfterLongPress
+                    println("From: ${from.index}, To: ${to?.index}")
 
-                                val draggedCenter = info.offset + info.size / 2f + dragOffset
-
-                                val target = listState.layoutInfo
-                                    .visibleItemsInfo
-                                    .firstOrNull {
-                                        draggedCenter >= it.offset &&
-                                                draggedCenter <= it.offset + it.size
-                                    }
-
-                                target?.let {
-                                    targetIndex = it.index
-                                }
-                            },
-                            onDragEnd = {
-                                if (
-                                    draggedIndex >= 0 &&
-                                    targetIndex >= 0 &&
-                                    draggedIndex != targetIndex
-                                ) {
-                                    // Mocked reorder: commit only on drag end.
-                                    println("From: $draggedIndex, To: $targetIndex")
-                                }
-
-                                draggedIndex = -1
-                                targetIndex = -1
-                                dragOffset = 0f
-                            },
-                            onDragCancel = {
-                                draggedIndex = -1
-                                targetIndex = -1
-                                dragOffset = 0f
-                            }
-                        )
-                         */
-                    },
-                    state = listState,
-                    verticalArrangement = spacedBy(2.dp)
+                    /*
+                if (
+                    drag(drag.id) {
+                        onDrag(it, it.positionChange())
+                        it.consume()
+                    }
                 ) {
-                    itemsIndexed(exercises) { index, exercise ->
-                        var dragOffset by remember { mutableFloatStateOf(0f) }
-                        var recentChange by remember { mutableStateOf<PointerInputChange?>(null) }
+                    // consume up if we quit drag gracefully with the up
+                    currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
+                    onDragEnd()
+                } else {
+                    onDragCancel()
+                }
+                 */
+                } catch (c: CancellationException) {
+                    throw c
+                }
+            }
+             */
 
-                        ExerciseCell(
-                            modifier = Modifier
-                                .animateItem()
-                                .fillMaxWidth()
-                                .pointerInput(Unit) {
-                                    detectVerticalDragGestures(
-                                        onDragEnd = {
-                                            val targetIndex =
-                                                getTargetIndex(listState, index, dragOffset)
+            /*
+            detectDragGesturesAfterLongPress(
+                onDragStart = { offset ->
+                    val selected = listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                        offset.y >= it.offset && offset.y <= it.size + it.offset
+                    }
 
-                                            dragOffset = 0f
-                                            recentChange = null
+                    selected?.index?.let { draggedIndex = it }
+                },
+                onDrag = { change, amount ->
+                    dragOffset += amount.y
 
-                                            if (targetIndex == null) {
-                                                return@detectVerticalDragGestures
-                                            }
+                    val info = listState.layoutInfo
+                        .visibleItemsInfo
+                        .firstOrNull {
+                            it.index == draggedIndex
+                        } ?: return@detectDragGesturesAfterLongPress
 
+                    val draggedCenter = info.offset + info.size / 2f + dragOffset
 
-                                            onAction(
-                                                WorkoutDetailAction.Reorder(
-                                                    exercise.id,
-                                                    index,
-                                                    targetIndex
-                                                )
-                                            )
-                                        },
-                                        onVerticalDrag = { change, dragAmount ->
-                                            change.consume()
-                                            recentChange = change
-                                            dragOffset += dragAmount
-                                        }
-                                    )
+                    val target = listState.layoutInfo
+                        .visibleItemsInfo
+                        .firstOrNull {
+                            draggedCenter >= it.offset &&
+                                    draggedCenter <= it.offset + it.size
+                        }
+
+                    target?.let {
+                        targetIndex = it.index
+                    }
+                },
+                onDragEnd = {
+                    if (
+                        draggedIndex >= 0 &&
+                        targetIndex >= 0 &&
+                        draggedIndex != targetIndex
+                    ) {
+                        // Mocked reorder: commit only on drag end.
+                        println("From: $draggedIndex, To: $targetIndex")
+                    }
+
+                    draggedIndex = -1
+                    targetIndex = -1
+                    dragOffset = 0f
+                },
+                onDragCancel = {
+                    draggedIndex = -1
+                    targetIndex = -1
+                    dragOffset = 0f
+                }
+            )
+             */
+        },
+        state = listState,
+        verticalArrangement = spacedBy(2.dp)
+    ) {
+        itemsIndexed(exercises) { index, exercise ->
+            var dragOffset by remember { mutableFloatStateOf(0f) }
+            var recentChange by remember { mutableStateOf<PointerInputChange?>(null) }
+
+            ExerciseCell(
+                modifier = Modifier
+                    .animateItem()
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragEnd = {
+                                val targetIndex =
+                                    getTargetIndex(listState, index, dragOffset)
+
+                                dragOffset = 0f
+                                recentChange = null
+
+                                if (targetIndex == null) {
+                                    return@detectVerticalDragGestures
                                 }
-                                .clickable { onAction(WorkoutDetailAction.SelectExercise(exercise)) }
-                                .offset { IntOffset(0, dragOffset.toInt()) },
-                            exercise = exercise
+
+
+                                onAction(
+                                    WorkoutDetailAction.Reorder(
+                                        exercise.id,
+                                        index,
+                                        targetIndex
+                                    )
+                                )
+                            },
+                            onVerticalDrag = { change, dragAmount ->
+                                change.consume()
+                                recentChange = change
+                                dragOffset += dragAmount
+                            }
                         )
                     }
+                    .clickable { onAction(WorkoutDetailAction.SelectExercise(exercise)) }
+                    .offset { IntOffset(0, dragOffset.toInt()) },
+                exercise = exercise
+            )
+        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        ActionButton(text = R.string.add_exercise, icon = R.drawable.add) {
-                            onAction(WorkoutDetailAction.AddExercise)
-                        }
-                    }
-                }
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+            ActionButton(text = R.string.add_exercise, icon = R.drawable.add) {
+                onAction(WorkoutDetailAction.AddExercise)
             }
         }
     }
