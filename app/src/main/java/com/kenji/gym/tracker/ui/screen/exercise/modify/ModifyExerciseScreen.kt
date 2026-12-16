@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -33,6 +34,11 @@ import com.kenji.gym.tracker.ui.component.button.CloseButton
 import com.kenji.gym.tracker.ui.component.input.EquipmentChip
 import com.kenji.gym.tracker.ui.component.input.FormTextField
 import com.kenji.gym.tracker.ui.component.input.MuscleGroupChip
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ModifyExerciseScreen(viewModel: ModifyExerciseViewModel, onBackPressed: () -> Unit) {
@@ -84,6 +90,7 @@ fun ModifyExerciseScreen(viewModel: ModifyExerciseViewModel, onBackPressed: () -
     }
 }
 
+@OptIn(FlowPreview::class)
 @Composable
 private fun ModifyExerciseContent(
     modifier: Modifier = Modifier,
@@ -98,6 +105,13 @@ private fun ModifyExerciseContent(
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
+    }
+
+    LaunchedEffect(nameState) {
+        snapshotFlow { nameState.text.toString() }
+            .drop(1)
+            .debounce(200.milliseconds)
+            .collectLatest { onAction(ModifyExerciseAction.SetName(it)) }
     }
 
     Column(
