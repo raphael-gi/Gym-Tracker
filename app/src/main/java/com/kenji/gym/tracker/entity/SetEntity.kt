@@ -14,7 +14,7 @@ data class SetEntity(
     val date: Long = Instant.now().toEpochMilli()
 ) {
     override fun toString(): String {
-        val displayReps = reps?.let { "x $it" } ?: ""
-        return "${Formatter.formatDecimal(weight)} kg $displayReps"
+        val displayReps = reps?.let { " x $it" } ?: ""
+        return "${Formatter.formatDecimal(weight)} kg$displayReps"
     }
 }

@@ -26,6 +26,12 @@ class ModifyExerciseViewModel @AssistedInject constructor(
     private val dao: ExerciseDao,
     @Assisted navKey: Route.ModifyExercise,
 ) : ViewModel() {
+    companion object {
+        private val backKeywords = arrayOf("Pull", "Row")
+        private val chestKeywords = arrayOf("Bench")
+        private val armsKeywords = arrayOf("Curl", "Pushdown")
+    }
+
     @AssistedFactory
     interface Factory {
         fun create(navKey: Route.ModifyExercise): ModifyExerciseViewModel
@@ -55,9 +61,22 @@ class ModifyExerciseViewModel @AssistedInject constructor(
 
     fun onAction(action: ModifyExerciseAction) {
         when (action) {
+            is ModifyExerciseAction.SetName -> onSetName(action.name)
             is ModifyExerciseAction.SetMuscleGroup -> onSetMuscleGroup(action.muscleGroup)
             is ModifyExerciseAction.SetEquipment -> onSetEquipment(action.equipment)
             ModifyExerciseAction.Create -> onCreate()
+        }
+    }
+
+    private fun onSetName(name: String) {
+        if (muscleGroup == null) {
+            if (backKeywords.any { name.contains(it, ignoreCase = true) }) {
+                muscleGroup = MuscleGroup.BACK
+            } else if (chestKeywords.any { name.contains(it, ignoreCase = true) }) {
+                muscleGroup = MuscleGroup.CHEST
+            } else if (armsKeywords.any { name.contains(it, ignoreCase = true) }) {
+                muscleGroup = MuscleGroup.ARMS
+            }
         }
     }
 

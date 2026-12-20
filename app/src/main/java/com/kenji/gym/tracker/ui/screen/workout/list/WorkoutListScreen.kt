@@ -42,6 +42,7 @@ import com.kenji.gym.tracker.ui.component.FullScreenLoading
 import com.kenji.gym.tracker.ui.component.IconIndicator
 import com.kenji.gym.tracker.ui.component.dashedBorder
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
+import java.time.LocalDate
 
 private const val EXERCISE_DISPLAY_LIMIT = 4
 
@@ -81,7 +82,7 @@ private fun WorkoutListContent(
     days: Map<Int, List<ExerciseEntity>>,
     onAction: (WorkoutListAction) -> Unit
 ) {
-    val today = remember { java.time.LocalDate.now().dayOfWeek }
+    val today = remember { LocalDate.now().dayOfWeek }
 
     LazyColumn(
         modifier = modifier,

@@ -13,9 +13,10 @@ daggerHilt = "2.60.1"
 daggerHiltComposeNavigation = "1.4.0"
 navigation3 = "1.2.2"
 lifecycleViewmodelNav3 = "2.11.1"
-appstate = "1.0.0-alpha04"
+appstate = "1.0.0-alpha05"
 kotlinSerialization = "2.4.21"
 vico = "3.4.0"
+mockk = "1.14.13"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,8 @@ androidx-hilt-lifecycle-viewmodel-compose = { group = "androidx.hilt", name = "h
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycleViewmodelNav3" }
+
+io-mockk-jvm = { group = "io.mockk", name = "mockk-jvm", version.ref = "mockk" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -17,6 +17,7 @@ data class ModifyExerciseState(
 }
 
 sealed interface ModifyExerciseAction {
+    data class SetName(val name: String) : ModifyExerciseAction
     data class SetMuscleGroup(val muscleGroup: MuscleGroup) : ModifyExerciseAction
     data class SetEquipment(val equipment: Equipment) : ModifyExerciseAction
     data object Create : ModifyExerciseAction

@@ -20,6 +20,7 @@ import com.kenji.gym.tracker.R
 import com.kenji.gym.tracker.ui.Route.Exercise
 import com.kenji.gym.tracker.ui.Route.ExerciseSelector
 import com.kenji.gym.tracker.ui.Route.Exercises
+import com.kenji.gym.tracker.ui.Route.HistoryDetail
 import com.kenji.gym.tracker.ui.Route.ModifyExercise
 import com.kenji.gym.tracker.ui.Route.Workout
 import com.kenji.gym.tracker.ui.Route.Workouts
@@ -30,6 +31,8 @@ import com.kenji.gym.tracker.ui.screen.exercise.modify.ModifyExerciseScreen
 import com.kenji.gym.tracker.ui.screen.exercise.modify.ModifyExerciseViewModel
 import com.kenji.gym.tracker.ui.screen.exercise.selector.ExerciseSelectorScreen
 import com.kenji.gym.tracker.ui.screen.exercise.selector.ExerciseSelectorViewModel
+import com.kenji.gym.tracker.ui.screen.history.detail.HistoryDetailScreen
+import com.kenji.gym.tracker.ui.screen.history.detail.HistoryDetailViewModel
 import com.kenji.gym.tracker.ui.screen.workout.detail.WorkoutDetailScreen
 import com.kenji.gym.tracker.ui.screen.workout.detail.WorkoutDetailViewModel
 import com.kenji.gym.tracker.ui.screen.workout.list.WorkoutListScreen
@@ -100,7 +103,8 @@ fun AppNavigation() {
                                 creationCallback = { factory -> factory.create(navKey = key) }
                             ),
                             onEdit = { backStack.add(ModifyExercise(id = key.id)) },
-                            onBackPressed = { backStack.removeLastOrNull() }
+                            onBackPressed = { backStack.removeLastOrNull() },
+                            onSelectDay = { day -> backStack.add(HistoryDetail(day)) }
                         )
                     }
 
@@ -137,6 +141,16 @@ fun AppNavigation() {
                             ),
                             onBackPressed = { backStack.removeLastOrNull() },
                             onAddExercise = { backStack.add(ModifyExercise()) }
+                        )
+                    }
+
+                    is HistoryDetail -> NavEntry(key) {
+                        HistoryDetailScreen(
+                            viewModel = hiltViewModel<HistoryDetailViewModel, HistoryDetailViewModel.Factory>(
+                                creationCallback = { factory -> factory.create(navKey = key) }
+                            ),
+                            onSelectExercise = { exercise -> backStack.add(Exercise(exercise.id)) },
+                            onBackPressed = { backStack.removeLastOrNull() }
                         )
                     }
                 }

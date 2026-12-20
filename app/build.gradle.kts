@@ -19,8 +19,8 @@ android {
         applicationId = "com.kenji.gym.tracker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -111,7 +111,9 @@ dependencies {
     implementation(libs.androidx.appstate.statestore)
     implementation(libs.androidx.appstate.statestore.datastore)
 
+    // TESTING
     testImplementation(libs.junit)
+    testImplementation(libs.io.mockk.jvm)
     androidTestImplementation(libs.androidx.junit)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
