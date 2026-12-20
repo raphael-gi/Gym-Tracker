@@ -26,6 +26,9 @@ sealed interface Route : NavKey {
 
     @Serializable
     data class ExerciseSelector(val day: Int) : Route
+
+    @Serializable
+    data class HistoryDetail(val date: Long) : Route
 }
 
 @Composable

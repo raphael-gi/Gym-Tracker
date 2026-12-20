@@ -10,11 +10,14 @@ import com.kenji.gym.tracker.db.dao.ExerciseDao
 import com.kenji.gym.tracker.db.dao.SetDao
 import com.kenji.gym.tracker.entity.SetEntity
 import com.kenji.gym.tracker.ui.Route
+import com.kenji.gym.tracker.util.DateConverter
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.util.TimeZone
@@ -49,23 +52,15 @@ class ExerciseDetailViewModel @AssistedInject constructor(
 
         val history by remember(exerciseId) {
             setDao.getHistory(exerciseId).map {
-                it.groupBy { set ->
-                    val offset = TIME_ZONE.getOffset(set.date)
-                    val offsetAtTimestamp = TIME_ZONE.getOffset(set.date)
-
-                    val localTime = set.date + offset
-                    val localMidnight = Math.floorDiv(localTime, MILLIS_PER_DAY) * MILLIS_PER_DAY
-
-                    val approxUtcMidnight = localMidnight - offsetAtTimestamp
-
-                    val offsetAtMidnight = TIME_ZONE.getOffset(approxUtcMidnight)
-                    localMidnight - offsetAtMidnight
-                }
+                it.groupBy { set -> DateConverter.normalizeToDay(set.date) }
             }
         }.collectAsState(null)
 
         ExerciseDetailState(exercise = exercise, sets = sets, history = history)
     }
+
+    private val _effect = Channel<ExerciseDetailEffect>()
+    val effect = _effect.receiveAsFlow()
 
     fun onAction(action: ExerciseDetailAction) {
         when (action) {
@@ -73,6 +68,7 @@ class ExerciseDetailViewModel @AssistedInject constructor(
             is ExerciseDetailAction.SetWeight -> onSetWeight(action.set, action.weight)
             is ExerciseDetailAction.SetReps -> onSetReps(action.set, action.reps)
             is ExerciseDetailAction.DeleteSet -> onDeleteSet(action.set)
+            is ExerciseDetailAction.SelectDay -> onSelectDay(action.day)
         }
     }
 
@@ -109,6 +105,12 @@ class ExerciseDetailViewModel @AssistedInject constructor(
     private fun onDeleteSet(set: SetEntity) {
         viewModelScope.launch {
             setDao.deleteSet(set)
+        }
+    }
+
+    private fun onSelectDay(day: Long) {
+        viewModelScope.launch {
+            _effect.send(ExerciseDetailEffect.DaySelected(day))
         }
     }
 }

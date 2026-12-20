@@ -4,6 +4,7 @@
     <string name="search">Search</string>
     <string name="search_exercises">Search exercises</string>
     <string name="exercises">Exercises</string>
+    <string name="exerciseAndSetCount">%1$d exercises · %1$d sets</string>
     <string name="rest_day">Rest day</string>
     <string name="workouts">Workouts</string>
     <string name="weekly_plan">Weekly plan</string>

@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Query
 import androidx.room3.Upsert
+import com.kenji.gym.tracker.entity.ExerciseEntity
 import com.kenji.gym.tracker.entity.SetEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -30,6 +31,17 @@ interface SetDao {
     """
     )
     fun getToday(exerciseId: Long): Flow<List<SetEntity>>
+
+    @Query(
+        """
+        SELECT *
+        FROM `set`
+        JOIN exercise ON exercise.id = `set`.exerciseId
+        WHERE `set`.date >= :start AND `set`.date <= :end
+        ORDER BY `set`.date
+    """
+    )
+    fun getDay(start: Long, end: Long): Flow<Map<ExerciseEntity, List<SetEntity>>>
 
     @Upsert
     suspend fun upsertSet(set: SetEntity)

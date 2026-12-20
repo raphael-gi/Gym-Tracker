@@ -75,6 +75,7 @@ import com.kenji.gym.tracker.ui.component.SwipeToDelete
 import com.kenji.gym.tracker.ui.component.button.ActionButton
 import com.kenji.gym.tracker.ui.component.button.NavBackButton
 import com.kenji.gym.tracker.ui.theme.GymTrackerTheme
+import com.kenji.gym.tracker.util.Formatter
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
@@ -94,18 +95,24 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ExerciseDetailScreen(
     viewModel: ExerciseDetailViewModel,
     onEdit: () -> Unit,
-    onBackPressed: () -> Unit
+    onBackPressed: () -> Unit,
+    onSelectDay: (Long) -> Unit
 ) {
     val state = viewModel.state
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is ExerciseDetailEffect.DaySelected -> onSelectDay(effect.day)
+            }
+        }
+    }
 
     val focusManager = LocalFocusManager.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -170,7 +177,7 @@ private fun ExerciseDetailContent(
         when (history?.size) {
             null -> {}
             0 -> item { NoHistory() }
-            else -> exerciseHistory(history)
+            else -> exerciseHistory(history) { onAction(ExerciseDetailAction.SelectDay(it)) }
         }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
@@ -505,7 +512,9 @@ private fun HistoryChart(history: Map<Long, List<SetEntity>>) {
                         guideline = null,
                         tick = null,
                         valueFormatter = { _, value, _ ->
-                            dates.getOrNull(value.toInt())?.let { formatDate(it, "dd.MM") } ?: " "
+                            dates.getOrNull(value.toInt())?.let {
+                                Formatter.formatDayMonth(it)
+                            } ?: " "
                         },
                         itemPlacer = remember { HorizontalAxis.ItemPlacer.aligned() }
                     ),
@@ -517,12 +526,20 @@ private fun HistoryChart(history: Map<Long, List<SetEntity>>) {
     }
 }
 
-private fun LazyListScope.exerciseHistory(history: Map<Long, List<SetEntity>>) {
+private fun LazyListScope.exerciseHistory(
+    history: Map<Long, List<SetEntity>>,
+    onSelectDay: (Long) -> Unit
+) {
     history.forEach { (date, sets) ->
         item {
-            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onSelectDay(date) }
+            ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(formatDate(date, "dd.MM.yyyy"))
+                    val day = remember(date) { Formatter.formatDayMonthYear(date) }
+
+                    Text(day)
 
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -549,12 +566,6 @@ private fun LazyListScope.exerciseDescription(exercise: ExerciseEntity) {
         }
     }
 }
-
-private fun formatDate(dateTime: Long, pattern: String): String {
-    val formatter = DateTimeFormatter.ofPattern(pattern).withZone(ZoneId.systemDefault())
-    return formatter.format(Instant.ofEpochMilli(dateTime))
-}
-
 
 @Preview
 @Composable
