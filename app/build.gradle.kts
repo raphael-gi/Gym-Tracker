@@ -111,7 +111,9 @@ dependencies {
     implementation(libs.androidx.appstate.statestore)
     implementation(libs.androidx.appstate.statestore.datastore)
 
+    // TESTING
     testImplementation(libs.junit)
+    testImplementation(libs.io.mockk.jvm)
     androidTestImplementation(libs.androidx.junit)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)

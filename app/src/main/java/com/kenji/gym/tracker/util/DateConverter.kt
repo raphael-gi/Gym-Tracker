@@ -11,12 +11,11 @@ object DateConverter {
 
     fun normalizeToDay(time: Long): Long {
         val offset = TIME_ZONE.getOffset(time)
-        val offsetAtTimestamp = TIME_ZONE.getOffset(time)
 
         val localTime = time + offset
         val localMidnight = Math.floorDiv(localTime, MILLIS_PER_DAY) * MILLIS_PER_DAY
 
-        val approxUtcMidnight = localMidnight - offsetAtTimestamp
+        val approxUtcMidnight = localMidnight - offset
 
         val offsetAtMidnight = TIME_ZONE.getOffset(approxUtcMidnight)
         return localMidnight - offsetAtMidnight
