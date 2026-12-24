@@ -20,7 +20,7 @@ android {
         minSdk = 31
         targetSdk = 37
         versionCode = 2
-        versionName = "1.0.1"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -79,6 +79,7 @@ room3 {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     // COMPOSE
     implementation(platform(libs.androidx.compose.bom))
@@ -110,6 +111,12 @@ dependencies {
     implementation(libs.androidx.appstate.transform)
     implementation(libs.androidx.appstate.statestore)
     implementation(libs.androidx.appstate.statestore.datastore)
+
+    // UPDATER
+    implementation(libs.com.raphael.gi.updater.ui)
+
+    // DATASTORE
+    implementation(libs.androidx.datastore.preferences)
 
     // TESTING
     testImplementation(libs.junit)
