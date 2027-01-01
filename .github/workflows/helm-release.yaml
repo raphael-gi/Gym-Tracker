@@ -1,0 +1,49 @@
+name: Helm Release
+
+on:
+  push:
+    branches: [master]
+    paths: [charts/**]
+
+jobs:
+  release:
+    defaults:
+      run:
+        working-directory: ./charts/gym-tracker
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Login to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Package chart
+        run: helm package charts/gym-tracker
+
+      - name: Push chart
+        run: helm push gym-tracker-*.tgz oci://ghcr.io/raphael-gi/charts
+
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/raphael-gi/gym-tracker:latest

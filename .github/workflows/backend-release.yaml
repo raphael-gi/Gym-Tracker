@@ -33,4 +33,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/raphael-gi/gym-tracker:latest
+          tags: ghcr.io/raphael-gi/gym-tracker/backend:latest
