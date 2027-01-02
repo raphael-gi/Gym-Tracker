@@ -34,7 +34,7 @@ spec:
             - name: postgres
               containerPort: {{ .Values.database.port }}
           volumeMounts:
-            - name: postgres-data
+            - name: gym-tracker-postgres-data
               mountPath: /var/lib/postgresql/data
       volumes:
         - name: gym-tracker-postgres-data
