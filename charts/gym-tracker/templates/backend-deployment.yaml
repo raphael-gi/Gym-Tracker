@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: migration
-          image: { .Values.image }
+          image: {{ .Values.image }}
           args: ["migrate", "--force"]
           env:
             - name: POSTGRES_USER
@@ -33,6 +33,7 @@ spec:
               value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@backend-postgres/laravel"
             - name: DB_CONNECTION
               value: postgres
+
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: Always
