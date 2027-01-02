@@ -7,10 +7,6 @@ on:
 
 jobs:
   release:
-    defaults:
-      run:
-        working-directory: ./backend
-
     runs-on: ubuntu-latest
 
     permissions:
@@ -31,6 +27,7 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ./backend
+          file: ./backend/Dockerfile
           push: true
           tags: ghcr.io/raphael-gi/gym-tracker/backend:latest
