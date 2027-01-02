@@ -21,10 +21,4 @@ spec:
           namespace: apps
           port: {{ .Values.port }}
           weight: 1
-      filters:
-        - type: ExtensionRef
-          extensionRef:
-            group: traefik.io
-            kind: Middleware
-            name: http-middleware
 {{- end }}
