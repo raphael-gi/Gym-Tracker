@@ -14,7 +14,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: migration
-          image: {{ .Values.image }}
+          image: {{ .Values.app.image }}
           imagePullPolicy: Always
           command: ["./GymTracker"]
           args: ["migrate", "--force"]

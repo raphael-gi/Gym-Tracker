@@ -19,6 +19,6 @@ spec:
       backendRefs:
         - name: {{ .Chart.Name }}
           namespace: apps
-          port: {{ .Values.port }}
+          port: {{ .Values.app.port }}
           weight: 1
 {{- end }}

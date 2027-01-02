@@ -16,11 +16,11 @@ spec:
     spec:
       containers:
         - name: {{ .Chart.Name }}
-          image: {{ .Values.image }}
+          image: {{ .Values.app.image }}
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: {{ .Values.port }}
+              containerPort: {{ .Values.app.port }}
           env:
             - name: POSTGRES_USER
               valueFrom:
@@ -38,3 +38,8 @@ spec:
               value: postgres
             - name: SERVER_HOST
               value: 0.0.0.0
+            - name: APP_URL
+              value: {{ .Values.app.url }}
+            - name: APP_ENV
+              value: {{ .Values.app.env }}
+

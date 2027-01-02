@@ -1,5 +1,8 @@
-port: 8000
-image: "ghcr.io/raphael-gi/gym-tracker/backend:latest"
+app:
+  port: 8000
+  image: "ghcr.io/raphael-gi/gym-tracker/backend:latest"
+  url: ""
+  env: production
 
 httpRoute:
   enabled: true
