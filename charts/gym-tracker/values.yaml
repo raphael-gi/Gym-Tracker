@@ -1,5 +1,5 @@
 port: 8000
-image: "ghcr.io/raphael-gi/gym-tracker:latest"
+image: "ghcr.io/raphael-gi/gym-tracker/backend:latest"
 
 httpRoute:
   enabled: true
