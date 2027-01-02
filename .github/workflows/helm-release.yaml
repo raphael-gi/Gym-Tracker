@@ -18,8 +18,7 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
       - name: Login to GHCR
         run: |
@@ -28,7 +27,7 @@ jobs:
             --password-stdin
 
       - name: Package chart
-        run: helm package charts/gym-tracker
+        run: helm package .
 
       - name: Push chart
         run: helm push gym-tracker-*.tgz oci://ghcr.io/raphael-gi/charts
