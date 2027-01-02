@@ -15,25 +15,6 @@ spec:
         app: {{ .Chart.Name }}
     spec:
       containers:
-        - name: migration
-          image: {{ .Values.image }}
-          args: ["migrate", "--force"]
-          env:
-            - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: {{ .Values.database.usernameKey }}
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: {{ .Values.database.passwordKey }}
-            - name: DATABASE_URL
-              value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@backend-postgres/laravel"
-            - name: DB_CONNECTION
-              value: postgres
-
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: Always
@@ -52,6 +33,8 @@ spec:
                   name: {{ .Values.database.secretName }}
                   key: {{ .Values.database.passwordKey }}
             - name: DATABASE_URL
-              value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@backend-postgres/laravel"
+              value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@gym-tracker-database/laravel"
             - name: DB_CONNECTION
               value: postgres
+            - name: SERVER_HOST
+              value: 0.0.0.0

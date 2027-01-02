@@ -29,6 +29,6 @@ spec:
                   name: {{ .Values.database.secretName }}
                   key: {{ .Values.database.passwordKey }}
             - name: DATABASE_URL
-              value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@backend-postgres/laravel"
+              value: "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@gym-tracker-database/laravel"
             - name: DB_CONNECTION
               value: postgres
