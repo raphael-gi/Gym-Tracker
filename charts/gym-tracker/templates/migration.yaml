@@ -16,6 +16,7 @@ spec:
         - name: migration
           image: {{ .Values.image }}
           imagePullPolicy: Always
+          command: ["./GymTracker"]
           args: ["migrate", "--force"]
           env:
             - name: POSTGRES_USER
