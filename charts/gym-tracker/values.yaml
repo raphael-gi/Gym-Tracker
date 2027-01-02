@@ -7,7 +7,7 @@ httpRoute:
   hostname: ""
 
 database:
-  image: mirror.gcr.io/postgres:17
+  image: "mirror.gcr.io/postgres:17"
 
   port: 5432
   secretName: ""
