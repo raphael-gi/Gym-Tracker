@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: backend-postgres
+  name: gym-tracker-database
   labels:
-    app: backend-postgres
+    app: gym-tracker-database
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: backend-postgres
+      app: gym-tracker-database
   template:
     metadata:
       labels:
-        app: backend-postgres
+        app: gym-tracker-database
     spec:
       containers:
         - name: postgres
@@ -37,5 +37,5 @@ spec:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
       volumes:
-        - name: postgres-data
+        - name: gym-tracker-postgres-data
           emptyDir: {}
